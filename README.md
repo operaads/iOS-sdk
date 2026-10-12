@@ -844,6 +844,23 @@ if !ad.isAdInvalidated() {
 }
 ```
 
+### CDN HTTP/2 错误（pod install 失败）
+
+**现象**：执行 `pod install` 时报错
+
+```
+[!] CDN: trunk URL couldn't be downloaded: https://cdn.cocoapods.org/Specs/.../OpAdxSdk.podspec.json
+Response: Error in the HTTP2 framing layer
+```
+
+**原因**：CocoaPods CDN 的 HTTP/2 传输层问题，与 Podspec 本身无关。直接用 `curl` 访问同一个 URL 通常能正常返回 200。
+
+**解决**：禁用 HTTP/2 后重试
+
+```bash
+COCOAPODS_DISABLE_HTTP2=1 pod install
+```
+
 ---
 
 ## License
