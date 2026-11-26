@@ -13,8 +13,11 @@ import CoreLocation
 import CoreTelephony
 import Foundation
 import ImageIO
+import MessageUI
 import MobileCoreServices
 import Network
+import ObjectiveC
+import SafariServices
 import StoreKit
 import Swift
 import SystemConfiguration
@@ -210,6 +213,10 @@ extension OpAdxSdk.OpAdxInterstitialAdBridge {
   @objc public init(loadRequest: OpAdxSdk.OpAdxAdLoadRequest, auctionType: OpAdxSdk.AdAuctionType)
   @objc public func createMediaView() -> OpAdxSdk.OpAdxMediaView
   @objc public func setAdChoicesViewOrigin(_ origin: CoreFoundation.CGPoint)
+  @objc public var debugString: Swift.String? {
+    @objc get
+    @objc set
+  }
   @objc public func setVideoPlaybackEventListener(_ listener: (any OpAdxSdk.OpAdxVideoPlaybackEventListener)?)
   @objc public func loadAd()
   @objc public func loadC2SBid()
@@ -410,6 +417,7 @@ extension OpAdxSdk.OpAdxRewardedInterstitialAdBridge {
   @_Concurrency.MainActor @preconcurrency @objc override dynamic public func didMoveToWindow()
   @_Concurrency.MainActor @preconcurrency @objc override dynamic public func didAddSubview(_ subview: UIKit.UIView)
   @_Concurrency.MainActor @preconcurrency @objc override dynamic public func layoutSubviews()
+  @_Concurrency.MainActor @preconcurrency @objc override dynamic public func safeAreaInsetsDidChange()
   @objc @_Concurrency.MainActor @preconcurrency public func setAdSize(_ adSize: OpAdxSdk.OpAdxAdSize)
   @objc @_Concurrency.MainActor @preconcurrency public func setPlacementId(_ placementId: Swift.String)
   @objc @_Concurrency.MainActor @preconcurrency public func resume()
@@ -787,6 +795,10 @@ public class OpAdxImpressionTracker {
   @objc public func setAdChoicePosition(_ position: OpAdxSdk.AdChoicePosition)
   @objc public func ac() -> UIKit.UIView?
   @objc public func setAdChoicesViewOrigin(_ origin: CoreFoundation.CGPoint)
+  @objc public var debugString: Swift.String? {
+    @objc get
+    @objc set
+  }
   @objc public func unregister()
   @objc public func isAdInvalidated() -> Swift.Bool
   @objc public func getBid() -> (any OpAdxSdk.AdBid)?
@@ -997,11 +1009,8 @@ public enum AdMediation : Swift.String {
   @objc public static let MEDIUM_RECTANGLE: OpAdxSdk.OpAdxAdSize
   @objc public static let FULL_BANNER: OpAdxSdk.OpAdxAdSize
   @objc public static let LEADERBOARD: OpAdxSdk.OpAdxAdSize
-  @objc public static let SMART_BANNER: OpAdxSdk.OpAdxAdSize
   @objc public static let FLUID: OpAdxSdk.OpAdxAdSize
   @objc public static let NATIVE_EXPRESS: OpAdxSdk.OpAdxAdSize
-  @objc public static let INLINE_ADAPTIVE: OpAdxSdk.OpAdxAdSize
-  @objc public static let ANCHORED_ADAPTIVE: OpAdxSdk.OpAdxAdSize
   @objc public static let BANNER_MREC: OpAdxSdk.OpAdxAdSize
   @objc public static let BANNER_320x480: OpAdxSdk.OpAdxAdSize
   @objc public static let BANNER_160x600: OpAdxSdk.OpAdxAdSize
@@ -1033,7 +1042,6 @@ public enum AdMediation : Swift.String {
   @objc public var isSpecialSize: Swift.Bool {
     @objc get
   }
-  @objc public func actualSize(forContainerWidth containerWidth: CoreFoundation.CGFloat) -> CoreFoundation.CGSize
   @objc deinit
   public func encode(to encoder: any Swift.Encoder) throws
 }

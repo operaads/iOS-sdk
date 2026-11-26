@@ -10,35 +10,35 @@
 		</data>
 		<key>Headers/OpAdxSdk-Swift.h</key>
 		<data>
-		sH4elHFlZsDrbqGPyupcTHdyQRw=
+		j8rnOno53iyJjXmlcTsfOwca2Tw=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		anaF1uV18GrSsBTVaGFPIlGDg7A=
+		jpuVluoiaD86CGqyYlQBnWbuEh0=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		aQ4Mmw3BESUQ/gVV1vVOlhQip0o=
+		MVzESRw9iYPLydbNS4OufV7F7yI=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		CdRqYwFZDBHa2C+l0rbYsE1pAdo=
+		iEFeP2k4aZvoZLuxbvsW9FMuUe8=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		aQ4Mmw3BESUQ/gVV1vVOlhQip0o=
+		MVzESRw9iYPLydbNS4OufV7F7yI=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		cmI1Up3ukkHAMow9keD53HA0Kto=
+		vsAgSGgqfWx5QGNfEMx0V1piHyQ=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		mgBoFcHjW6/5P2CkRbP/ExOenHg=
+		B6fxVxnw38tUBn7lzfJcsgL6DlA=
 		</data>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		cmI1Up3ukkHAMow9keD53HA0Kto=
+		vsAgSGgqfWx5QGNfEMx0V1piHyQ=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -54,49 +54,49 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			U8B19yMPc6N2EsKcLI+m9zJEFRWwLL+53K88HWuvVYg=
+			4pwtr/AZ7UJ/b1iLg9sy23Y9Kwh9vDJWyM1YC7WWDPI=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			IiJ3YVS2GNS31ujCrZojsoj8d/G+OC/S8r6+U6GppOQ=
+			HuFq0TmZYsFE7CULWQtpRz0WjI/CasTd4HiGwEvk6Yw=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Trx06tFdQt3RxX3Qks2XLXFAM4j4e1wDCGk+2kGk4bE=
+			xzxxSg1JHLYuj4wLS+PimsyBaNIiAleeYRcqPjDIkqk=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			IiJ3YVS2GNS31ujCrZojsoj8d/G+OC/S8r6+U6GppOQ=
+			HuFq0TmZYsFE7CULWQtpRz0WjI/CasTd4HiGwEvk6Yw=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2nGfN5noLg+rQwCO76a69tWmpcqX6p4Gu+fn/ldBYt4=
+			cL+AdR5MKHlXy0dW1z7zlfFqruDqM6YRAOLM9+22FSI=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			eZEsqI/OuUwtxQ6Rej+/fkpEZygZky0JJ3nn4i8EO7c=
+			gqneYMure9OOJQ2NMFpokuNTA3T0oyHYElHMUT+q7fA=
 			</data>
 		</dict>
 		<key>Modules/OpAdxSdk.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2nGfN5noLg+rQwCO76a69tWmpcqX6p4Gu+fn/ldBYt4=
+			cL+AdR5MKHlXy0dW1z7zlfFqruDqM6YRAOLM9+22FSI=
 			</data>
 		</dict>
 	</dict>

@@ -650,21 +650,12 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 /// Leaderboard (728x90)
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull LEADERBOARD;)
 + (OpAdxAdSize * _Nonnull)LEADERBOARD SWIFT_WARN_UNUSED_RESULT;
-/// Smart Banner - Automatically sized to fit the device width
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull SMART_BANNER;)
-+ (OpAdxAdSize * _Nonnull)SMART_BANNER SWIFT_WARN_UNUSED_RESULT;
 /// Fluid Banner - Size is determined by the ad
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull FLUID;)
 + (OpAdxAdSize * _Nonnull)FLUID SWIFT_WARN_UNUSED_RESULT;
 /// Native Express (matching view width, height auto)
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull NATIVE_EXPRESS;)
 + (OpAdxAdSize * _Nonnull)NATIVE_EXPRESS SWIFT_WARN_UNUSED_RESULT;
-/// Inline Adaptive Banner (width of container, adaptive height)
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull INLINE_ADAPTIVE;)
-+ (OpAdxAdSize * _Nonnull)INLINE_ADAPTIVE SWIFT_WARN_UNUSED_RESULT;
-/// Anchored Adaptive Banner (full width, adaptive height)
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull ANCHORED_ADAPTIVE;)
-+ (OpAdxAdSize * _Nonnull)ANCHORED_ADAPTIVE SWIFT_WARN_UNUSED_RESULT;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull BANNER_MREC;)
 + (OpAdxAdSize * _Nonnull)BANNER_MREC SWIFT_WARN_UNUSED_RESULT;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull BANNER_320x480;)
@@ -706,11 +697,8 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 @property (nonatomic, readonly, copy) NSString * _Nonnull description;
 /// Checks if the ad size is valid.
 @property (nonatomic, readonly) BOOL isValid;
-/// Checks if this is a special size (like SMART_BANNER).
+/// Checks if this is a special size (like <code>FLUID</code>), sized by the ad rather than the caller.
 @property (nonatomic, readonly) BOOL isSpecialSize;
-/// Gets the actual size for the given container width.
-/// This is useful for adaptive/smart banners.
-- (CGSize)actualSizeForContainerWidth:(CGFloat)containerWidth SWIFT_WARN_UNUSED_RESULT;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -723,7 +711,15 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 /// Gets all standard ad sizes.
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxAdSize *> * _Nonnull standardSizes;)
 + (NSArray<OpAdxAdSize *> * _Nonnull)standardSizes SWIFT_WARN_UNUSED_RESULT;
-/// Gets recommended ad size for the given container width.
+/// Returns the widest standard banner size that fits the given container width.
+/// Only sizes in <code>allSupportedSizes</code> are returned: a size outside that list never qualifies for
+/// video demand and is passed to the bidder as-is, so inventing an arbitrary size here would
+/// cost fill rather than improve the fit.
+/// <code>BANNER</code> (320x50) is the floor. A container narrower than 320pt gets it anyway and clips
+/// slightly, which is the standard behaviour across ad SDKs and still fills, whereas a
+/// bespoke size would not.
+/// Call this on every layout pass rather than caching the result: a window can be resized at
+/// runtime (foldables, Split View, Stage Manager), which moves the container across thresholds.
 + (OpAdxAdSize * _Nonnull)recommendedAdSizeForWidth:(CGFloat)width SWIFT_WARN_UNUSED_RESULT;
 @end
 
@@ -885,6 +881,9 @@ SWIFT_CLASS("_TtC8OpAdxSdk19OpAdxBannerAdBridge")
 /// 销毁广告
 - (void)destroy;
 /// 获取推荐的广告尺寸（类方法）
+/// 转发到 <code>OpAdxAdSize.recommendedAdSize(forWidth:)</code>，两者此前阈值不一致：这里的
+/// <code>width >= 300</code> 会返回 MEDIUM_RECTANGLE（300x250 是矩形块，不是横幅），
+/// 同一宽度经不同入口会得到不同尺寸。
 + (OpAdxAdSize * _Nonnull)recommendedAdSizeFor:(CGFloat)width SWIFT_WARN_UNUSED_RESULT;
 /// 获取标准广告尺寸（类方法）
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxAdSize *> * _Nonnull standardAdSizes;)
@@ -900,7 +899,10 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxA
 + (OpAdxBannerAdBridge * _Nonnull)createMediumRectangleWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
 /// 创建通栏横幅广告
 + (OpAdxBannerAdBridge * _Nonnull)createLeaderboardWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
-/// 创建智能横幅广告（根据设备宽度自适应）
+/// 创建智能横幅广告（根据当前窗口宽度选一个标准尺寸）
+/// 尺寸在创建时就定死，之后窗口变化不会再改——<code>adSize</code> 本就只能设置一次。宽度取自前台窗口
+/// 而非 <code>UIScreen.main</code>：分屏、台前调度或折叠屏展开时，内置屏宽度和 App 实际占的宽度不是
+/// 一回事，按前者选尺寸会选出一个放不下的横幅。
 + (OpAdxBannerAdBridge * _Nonnull)createSmartBannerWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
 @end
 
@@ -960,6 +962,12 @@ SWIFT_CLASS("_TtC8OpAdxSdk17OpAdxBannerAdView")
 - (void)didMoveToWindow;
 - (void)didAddSubview:(UIView * _Nonnull)subview;
 - (void)layoutSubviews;
+/// A banner is pinned to a fixed width and height, so a window resize leaves its bounds, and
+/// therefore <code>layoutSubviews()</code>, untouched. The safe area is the one thing that does change:
+/// unfolding a device, entering Split View or rotating all move the status bar and the home
+/// indicator. That makes this the hook that catches a resize a banner would otherwise sleep
+/// through, which matters because the creative lays its close button out against those insets.
+- (void)safeAreaInsetsDidChange;
 - (void)setAdSize:(OpAdxAdSize * _Nonnull)adSize;
 - (void)setPlacementId:(NSString * _Nonnull)placementId;
 - (void)resume;
@@ -1307,6 +1315,11 @@ SWIFT_CLASS("_TtC8OpAdxSdk13OpAdxNativeAd")
 ///   </li>
 /// </ul>
 - (void)setAdChoicesViewOrigin:(CGPoint)origin;
+/// 接入方自定义的调试信息（如广告位、样式、容器尺寸），在原生广告 MediaView 尺寸异常(1017)
+/// 上报时原样附加到 message 末尾，方便定位是哪个接入点出的问题。
+/// 不设置（nil/空串）时上报内容与之前完全一致。可在 registerInteractionViews 前后任意时刻设置，
+/// 以曝光那一刻的值为准。
+@property (nonatomic, copy) NSString * _Nullable debugString;
 - (void)unregister;
 - (BOOL)isAdInvalidated SWIFT_WARN_UNUSED_RESULT;
 - (id <AdBid> _Nullable)getBid SWIFT_WARN_UNUSED_RESULT;
@@ -1397,6 +1410,14 @@ SWIFT_CLASS("_TtC8OpAdxSdk19OpAdxNativeAdBridge")
 ///
 /// \endcode
 - (void)setAdChoicesViewOrigin:(CGPoint)origin;
+/// 接入方自定义的调试信息，在原生广告 MediaView 尺寸异常(1017)上报时附加到 message 末尾。
+/// 不设置时上报内容不变。以曝光那一刻的值为准。
+/// 使用范例（Objective-C）：
+/// \code
+/// nativeAd.debugString = @"pos=feed style=big size=390x260";
+///
+/// \endcode
+@property (nonatomic, copy) NSString * _Nullable debugString;
 /// 设置原生视频播放事件监听器 (ADRD-425)
 /// \param listener 播放事件监听器，传 <code>nil</code> 可移除已设置的监听器
 ///
@@ -2779,21 +2800,12 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 /// Leaderboard (728x90)
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull LEADERBOARD;)
 + (OpAdxAdSize * _Nonnull)LEADERBOARD SWIFT_WARN_UNUSED_RESULT;
-/// Smart Banner - Automatically sized to fit the device width
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull SMART_BANNER;)
-+ (OpAdxAdSize * _Nonnull)SMART_BANNER SWIFT_WARN_UNUSED_RESULT;
 /// Fluid Banner - Size is determined by the ad
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull FLUID;)
 + (OpAdxAdSize * _Nonnull)FLUID SWIFT_WARN_UNUSED_RESULT;
 /// Native Express (matching view width, height auto)
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull NATIVE_EXPRESS;)
 + (OpAdxAdSize * _Nonnull)NATIVE_EXPRESS SWIFT_WARN_UNUSED_RESULT;
-/// Inline Adaptive Banner (width of container, adaptive height)
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull INLINE_ADAPTIVE;)
-+ (OpAdxAdSize * _Nonnull)INLINE_ADAPTIVE SWIFT_WARN_UNUSED_RESULT;
-/// Anchored Adaptive Banner (full width, adaptive height)
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull ANCHORED_ADAPTIVE;)
-+ (OpAdxAdSize * _Nonnull)ANCHORED_ADAPTIVE SWIFT_WARN_UNUSED_RESULT;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull BANNER_MREC;)
 + (OpAdxAdSize * _Nonnull)BANNER_MREC SWIFT_WARN_UNUSED_RESULT;
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize * _Nonnull BANNER_320x480;)
@@ -2835,11 +2847,8 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 @property (nonatomic, readonly, copy) NSString * _Nonnull description;
 /// Checks if the ad size is valid.
 @property (nonatomic, readonly) BOOL isValid;
-/// Checks if this is a special size (like SMART_BANNER).
+/// Checks if this is a special size (like <code>FLUID</code>), sized by the ad rather than the caller.
 @property (nonatomic, readonly) BOOL isSpecialSize;
-/// Gets the actual size for the given container width.
-/// This is useful for adaptive/smart banners.
-- (CGSize)actualSizeForContainerWidth:(CGFloat)containerWidth SWIFT_WARN_UNUSED_RESULT;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end
@@ -2852,7 +2861,15 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, strong) OpAdxAdSize 
 /// Gets all standard ad sizes.
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxAdSize *> * _Nonnull standardSizes;)
 + (NSArray<OpAdxAdSize *> * _Nonnull)standardSizes SWIFT_WARN_UNUSED_RESULT;
-/// Gets recommended ad size for the given container width.
+/// Returns the widest standard banner size that fits the given container width.
+/// Only sizes in <code>allSupportedSizes</code> are returned: a size outside that list never qualifies for
+/// video demand and is passed to the bidder as-is, so inventing an arbitrary size here would
+/// cost fill rather than improve the fit.
+/// <code>BANNER</code> (320x50) is the floor. A container narrower than 320pt gets it anyway and clips
+/// slightly, which is the standard behaviour across ad SDKs and still fills, whereas a
+/// bespoke size would not.
+/// Call this on every layout pass rather than caching the result: a window can be resized at
+/// runtime (foldables, Split View, Stage Manager), which moves the container across thresholds.
 + (OpAdxAdSize * _Nonnull)recommendedAdSizeForWidth:(CGFloat)width SWIFT_WARN_UNUSED_RESULT;
 @end
 
@@ -3014,6 +3031,9 @@ SWIFT_CLASS("_TtC8OpAdxSdk19OpAdxBannerAdBridge")
 /// 销毁广告
 - (void)destroy;
 /// 获取推荐的广告尺寸（类方法）
+/// 转发到 <code>OpAdxAdSize.recommendedAdSize(forWidth:)</code>，两者此前阈值不一致：这里的
+/// <code>width >= 300</code> 会返回 MEDIUM_RECTANGLE（300x250 是矩形块，不是横幅），
+/// 同一宽度经不同入口会得到不同尺寸。
 + (OpAdxAdSize * _Nonnull)recommendedAdSizeFor:(CGFloat)width SWIFT_WARN_UNUSED_RESULT;
 /// 获取标准广告尺寸（类方法）
 SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxAdSize *> * _Nonnull standardAdSizes;)
@@ -3029,7 +3049,10 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSArray<OpAdxA
 + (OpAdxBannerAdBridge * _Nonnull)createMediumRectangleWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
 /// 创建通栏横幅广告
 + (OpAdxBannerAdBridge * _Nonnull)createLeaderboardWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
-/// 创建智能横幅广告（根据设备宽度自适应）
+/// 创建智能横幅广告（根据当前窗口宽度选一个标准尺寸）
+/// 尺寸在创建时就定死，之后窗口变化不会再改——<code>adSize</code> 本就只能设置一次。宽度取自前台窗口
+/// 而非 <code>UIScreen.main</code>：分屏、台前调度或折叠屏展开时，内置屏宽度和 App 实际占的宽度不是
+/// 一回事，按前者选尺寸会选出一个放不下的横幅。
 + (OpAdxBannerAdBridge * _Nonnull)createSmartBannerWithPlacementId:(NSString * _Nonnull)placementId SWIFT_WARN_UNUSED_RESULT;
 @end
 
@@ -3089,6 +3112,12 @@ SWIFT_CLASS("_TtC8OpAdxSdk17OpAdxBannerAdView")
 - (void)didMoveToWindow;
 - (void)didAddSubview:(UIView * _Nonnull)subview;
 - (void)layoutSubviews;
+/// A banner is pinned to a fixed width and height, so a window resize leaves its bounds, and
+/// therefore <code>layoutSubviews()</code>, untouched. The safe area is the one thing that does change:
+/// unfolding a device, entering Split View or rotating all move the status bar and the home
+/// indicator. That makes this the hook that catches a resize a banner would otherwise sleep
+/// through, which matters because the creative lays its close button out against those insets.
+- (void)safeAreaInsetsDidChange;
 - (void)setAdSize:(OpAdxAdSize * _Nonnull)adSize;
 - (void)setPlacementId:(NSString * _Nonnull)placementId;
 - (void)resume;
@@ -3436,6 +3465,11 @@ SWIFT_CLASS("_TtC8OpAdxSdk13OpAdxNativeAd")
 ///   </li>
 /// </ul>
 - (void)setAdChoicesViewOrigin:(CGPoint)origin;
+/// 接入方自定义的调试信息（如广告位、样式、容器尺寸），在原生广告 MediaView 尺寸异常(1017)
+/// 上报时原样附加到 message 末尾，方便定位是哪个接入点出的问题。
+/// 不设置（nil/空串）时上报内容与之前完全一致。可在 registerInteractionViews 前后任意时刻设置，
+/// 以曝光那一刻的值为准。
+@property (nonatomic, copy) NSString * _Nullable debugString;
 - (void)unregister;
 - (BOOL)isAdInvalidated SWIFT_WARN_UNUSED_RESULT;
 - (id <AdBid> _Nullable)getBid SWIFT_WARN_UNUSED_RESULT;
@@ -3526,6 +3560,14 @@ SWIFT_CLASS("_TtC8OpAdxSdk19OpAdxNativeAdBridge")
 ///
 /// \endcode
 - (void)setAdChoicesViewOrigin:(CGPoint)origin;
+/// 接入方自定义的调试信息，在原生广告 MediaView 尺寸异常(1017)上报时附加到 message 末尾。
+/// 不设置时上报内容不变。以曝光那一刻的值为准。
+/// 使用范例（Objective-C）：
+/// \code
+/// nativeAd.debugString = @"pos=feed style=big size=390x260";
+///
+/// \endcode
+@property (nonatomic, copy) NSString * _Nullable debugString;
 /// 设置原生视频播放事件监听器 (ADRD-425)
 /// \param listener 播放事件监听器，传 <code>nil</code> 可移除已设置的监听器
 ///
