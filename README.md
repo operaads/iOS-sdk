@@ -1,5 +1,7 @@
 # OpAdxSdk iOS Change Log
 
+(2.16.1) - 本次更新修正曝光可见性判定并对齐 Android 端、全屏广告改为从最顶层控制器展示以减少展示失败、MRAID 新增屏蔽 HTTP 内容开关且二段式 expand 内容仅接受 HTTPS、对齐原生广告素材校验与上报内容，同时修复初始化耗时上报不准确等问题。
+
 (2.16.0) - 本次更新优化多窗口与分屏环境下的广告尺寸计算、支持落地页以 SFSafariViewController 方式打开并提升点击追踪可靠性、新增 iOS 15 以上 WebP 图片支持，同时修复原生广告图标显示异常、Banner 广告 MRAID 资源重复加载及首次点击后状态残留导致点击无响应等问题。
 
 (2.15.0) - 本次更新支持原生广告投放至 Banner 与全屏广告位、新增 contentUrl 内容定向参数并引入连接预热加速素材加载，同时收紧竞价素材类型校验并完善渲染异常上报
@@ -88,14 +90,14 @@ OpAdxSdk 根据语言特性提供了两种不同的事件回调方式：
    ```
    https://github.com/operaads/iOS-sdk
    ```
-3. 选择版本规则（建议 **Up to Next Major Version**，当前版本 `2.16.0`）
+3. 选择版本规则（建议 **Up to Next Major Version**，当前版本 `2.16.1`）
 4. 点击 **Add Package**，选择 `OpAdxSdk` target 并添加到你的项目
 
 或者在 `Package.swift` 中手动添加依赖：
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/operaads/iOS-sdk", from: "2.16.0")
+    .package(url: "https://github.com/operaads/iOS-sdk", from: "2.16.1")
 ]
 ```
 
@@ -117,7 +119,7 @@ dependencies: [
 ```ruby
 target 'YourAppTarget' do
   use_frameworks!
-  pod 'OpAdxSdk', '~> 2.16.0'
+  pod 'OpAdxSdk', '~> 2.16.1'
 end
 ```
 
