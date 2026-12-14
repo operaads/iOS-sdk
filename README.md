@@ -1,3 +1,47 @@
+# ⚠️ 重要通知：CocoaPods 集成方式变更（自 2.16.1 起）
+
+## 发生了什么
+
+CocoaPods 官方公共仓库 **Trunk 已于 2026-12-02 起永久转为只读**，不再接受任何新 pod 或已有 pod 的新版本（详见 [CocoaPods 官方公告](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)）。因此：
+
+- **OpAdxSdk 在 CocoaPods Trunk 上的最后一个版本为 `2.16.0`**，从 `2.16.1` 起无法再通过 `pod 'OpAdxSdk', 'x.y.z'` 的方式直接安装。
+- 已发布到 Trunk 的历史版本（≤ 2.16.0）**不受影响**，仍可照常安装。
+- CocoaPods 工具本身并未被禁用，`pod install` 依然可用，只是新版本需要改为 **git 引用**的方式获取。
+
+## CocoaPods 用户：如何使用 2.16.1 及以后版本
+
+在 `Podfile` 中将版本号写法改为 git 地址 + tag：
+
+```ruby
+target 'YourAppTarget' do
+  use_frameworks!
+
+  # 改动前（2.16.0 及以前，从 Trunk 获取）：
+  # pod 'OpAdxSdk', '~> 2.16.0'
+
+  # 改动后（2.16.1 及以后，从 GitHub 获取）：
+  pod 'OpAdxSdk', :git => 'https://github.com/operaads/iOS-sdk.git', :tag => '2.16.1'
+end
+```
+
+然后执行 `pod install`（如果之前安装过，可执行 `pod update OpAdxSdk`）。
+
+注意事项：
+
+- git 引用**不支持 `~>` 等版本范围**，每次升级需手动修改 `:tag` 为新版本号（tag 列表见 [GitHub Tags](https://github.com/operaads/iOS-sdk/tags)）。
+- 如果同时使用 Opera Ads 聚合适配器（AppLovin MAX / AdMob / LevelPlay / TopOn / TradPlus），适配器也需改为 git 引用，并且 **`OpAdxSdk` 必须在 Podfile 中显式以 git 方式声明**，CocoaPods 才能解析适配器对 `OpAdxSdk 2.16.1` 的依赖。具体写法见各适配器仓库的 README。
+
+## 未来方向：转向 Swift Package Manager
+
+由于 CocoaPods 生态已停止更新，**我们推荐所有新接入以及有条件迁移的项目改用 [Swift Package Manager](#swift-package-manager-推荐)**：
+
+- SPM 支持语义化版本范围（如 `from: "2.16.1"`），可自动获取兼容的新版本。
+- 后续版本会优先保证 SPM 的可用性；CocoaPods git 引用方式在过渡期内继续维护。
+
+迁移步骤：从 `Podfile` 中移除 `pod 'OpAdxSdk'` 并执行 `pod install`，然后按下方 [Swift Package Manager](#swift-package-manager-推荐) 章节在 Xcode 中添加 `https://github.com/operaads/iOS-sdk` 即可，代码中的 `import OpAdxSdk` / `#import <OpAdxSdk/OpAdxSdk.h>` 无需修改。
+
+---
+
 # OpAdxSdk iOS Change Log
 
 (2.16.1) - 本次更新修正曝光可见性判定并对齐 Android 端、全屏广告改为从最顶层控制器展示以减少展示失败、MRAID 新增屏蔽 HTTP 内容开关且二段式 expand 内容仅接受 HTTPS、对齐原生广告素材校验与上报内容，同时修复初始化耗时上报不准确等问题。
@@ -114,14 +158,18 @@ dependencies: [
 
 ### CocoaPods
 
+> CocoaPods Trunk 已于 2026-12-02 转为只读，2.16.1 起请使用 git 引用方式，详见文档顶部的“重要通知”。
+
 在你的 `Podfile` 中添加以下依赖：
 
 ```ruby
 target 'YourAppTarget' do
   use_frameworks!
-  pod 'OpAdxSdk', '~> 2.16.1'
+  pod 'OpAdxSdk', :git => 'https://github.com/operaads/iOS-sdk.git', :tag => '2.16.1'
 end
 ```
+
+如需继续使用 Trunk 上的最后一个版本，可写为 `pod 'OpAdxSdk', '2.16.0'`。
 
 然后运行：
 
