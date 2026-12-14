@@ -37,6 +37,7 @@ end
 
 - SPM 支持语义化版本范围（如 `from: "2.16.1"`），可自动获取兼容的新版本。
 - 后续版本会优先保证 SPM 的可用性；CocoaPods git 引用方式在过渡期内继续维护。
+- Opera Ads 聚合适配器（AppLovin MAX / AdMob / LevelPlay / TopOn / TradPlus）自 `2.16.1.0` 起同样支持 SPM。由于 SPM 只支持三段式版本号，适配器的 SPM 版本按 `A.B.(C×100+D)` 映射（例如 `2.16.1.0` 对应 `2.16.100`；LevelPlay 适配器从 `2.16.1.1` 开始支持，对应 `2.16.101`），添加适配器后 OpAdxSdk 会作为依赖自动引入，具体见各适配器仓库的 README。
 
 迁移步骤：从 `Podfile` 中移除 `pod 'OpAdxSdk'` 并执行 `pod install`，然后按下方 [Swift Package Manager](#swift-package-manager-推荐) 章节在 Xcode 中添加 `https://github.com/operaads/iOS-sdk` 即可，代码中的 `import OpAdxSdk` / `#import <OpAdxSdk/OpAdxSdk.h>` 无需修改。
 
